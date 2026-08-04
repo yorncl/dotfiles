@@ -26,6 +26,10 @@
   # Enable networking
   networking.networkmanager.enable = true;
 
+  networking.networkmanager.plugins = [
+    pkgs.networkmanager-openvpn
+  ];
+
   # Set your time zone.
   time.timeZone = "Europe/Paris";
 
@@ -51,9 +55,11 @@
   users.users.yrn = {
     isNormalUser = true;
     description = "yrn";
-    extraGroups = [ "networkmanager" "wheel" ];
+    extraGroups = [ "networkmanager" "wheel" "adbusers"];
     packages = with pkgs; [];
   };
+
+
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
@@ -64,27 +70,34 @@
     # nix
     home-manager
 
+
+    quickshell
+    libnotify
+
     # apps
     alacritty
-    kitty
+    zed-editor
+    #kitty
     obsidian
     zathura
     anki-bin
-    xorg.libxshmfence # needed for anki
+    libxshmfence # needed for anki
     fuzzel
     swaylock
-    htop
+    btop
     ripgrep
-    neofetch
     file
     mpv
     ffmpeg-full
     pomodoro-gtk
-    brave
     pinta
     vscode
     aseprite
-    blender
+    godot
+
+    vlc
+
+    swaynotificationcenter
 
     # taking screenshots shouldn't be this invovled
     grim
@@ -119,10 +132,12 @@
     clang
     libcxx
 
-    xorg.libX11
+    libX11
 
     gcc
     libgcc
+
+    haguichi
 
     # utils
     cmake
@@ -141,11 +156,15 @@
     virtualbox
   ];
 
-  documentation.man.generateCaches = false;
+  documentation.man.cache.enable = false;
 
   programs.nix-ld.enable = true;
 
   programs.hyprland = {
+    enable = true;
+  };
+
+  programs.steam = {
     enable = true;
   };
 
@@ -199,9 +218,12 @@
     fuzzyCompletion = true;
   };
 
+  # android things
+  # programs.adb.enable = true;
+
   stylix = {
     enable = true;
-    image = ../../wallpaper/buddha.jpg;
+    image = ../../wallpaper/buddha_snow.jpg;
     polarity = "dark";
   };
 
@@ -227,6 +249,7 @@
   # Or disable the firewall altogether.
   # networking.firewall.enable = false;
 
+
   programs.firefox = {
     enable = true;
     policies = {
@@ -237,34 +260,24 @@
   };
 
 
-  environment.etc."brave/policies/managed/brave.json".text = builtins.toJSON {
-  ExtensionInstallForcelist = [
-    "blaaajhemilngeeffpbfkdjjoefldkok;https://clients2.google.com/service/update2/crx"
-    "fllfmdjhnhhjokhdifhcdbpbfajfnhon;https://clients2.google.com/service/update2/crx"
-    "odfaaonbinobeomfaaepmjjhodelkkke;https://clients2.google.com/service/update2/crx"
-  ];
-    ExtensionSettings = {
-      blaaajhemilngeeffpbfkdjjoefldkok = {
-        installation_mode = "force_installed";
-      };
-      fllfmdjhnhhjokhdifhcdbpbfajfnhon = {
-        installation_mode = "force_installed";
-      };
-    };
-    #IncognitoModeAvailability = 1;
-};
-
   #services.resolved.enable = false;
 
+  services.logmein-hamachi.enable = true;
+
+
+
+  networking.extraHosts =
+    ''
+    '';
   networking = {
     nameservers = [ "1.1.1.3" "1.0.0.3" ];  # Cloudflare DNS servers
     #resolvconf.enable = false;  # Disable resolvconf
     #dhcpcd.extraConfig = "nohook resolv.conf";  # Prevent dhcpcd from updating resolv.conf
     };
 
-networking.networkmanager = {
-      dns = "none";  # Prevent NetworkManager from managing DNS
-};
+  networking.networkmanager = {
+        dns = "none";  # Prevent NetworkManager from managing DNS
+  };
 
 
 
