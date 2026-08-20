@@ -1,4 +1,4 @@
-{    config, pkgs, lib, ... }:
+{    config, pkgs, lib, inputs, ... }:
 {
   imports =
     [ # Include the results of the hardware scan.
@@ -70,7 +70,6 @@
     # nix
     home-manager
 
-
     quickshell
     libnotify
 
@@ -92,8 +91,6 @@
     pomodoro-gtk
     pinta
     vscode
-    aseprite
-    godot
 
     vlc
 
@@ -128,12 +125,9 @@
   
     # dev TODO move to dev flakes ?
     rustup
-
     clang
     libcxx
-
     libX11
-
     gcc
     libgcc
 
@@ -155,6 +149,17 @@
     qemu
     virtualbox
   ];
+
+
+  xdg.portal = {
+    enable = true;
+    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+    config = {
+      common = {
+        default = [ "hyprland" "gtk" ];
+      };
+    };
+  };
 
   documentation.man.cache.enable = false;
 
@@ -259,6 +264,10 @@
     };
   };
 
+
+  services.tailscale = {
+    enable = true;
+  };
 
   #services.resolved.enable = false;
 

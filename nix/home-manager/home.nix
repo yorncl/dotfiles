@@ -84,8 +84,8 @@ in
 
   programs.git = {
     enable = true;
-    userEmail = "yornclaudel@gmail.com";
-    userName = "Martin Claudel";
+    settings.user.email = "yornclaudel@gmail.com";
+    settings.user.name = "Martin Claudel";
   };
 
   programs.zsh.enable = true;

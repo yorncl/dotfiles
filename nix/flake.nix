@@ -17,6 +17,7 @@
         nixosConfigurations = {
           yrnNixDesktop = nixpkgs.lib.nixosSystem {
             system = "x86_64-linux";
+            specialArgs = { inherit inputs; };
             modules = [
               inputs.stylix.nixosModules.stylix
               ./machines/desktop.nix
