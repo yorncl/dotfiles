@@ -30,6 +30,7 @@
     pkgs.networkmanager-openvpn
   ];
 
+
   # Set your time zone.
   time.timeZone = "Europe/Paris";
 
@@ -48,6 +49,14 @@
     LC_TIME = "fr_FR.UTF-8";
   };
 
+  i18n.inputMethod = {
+    enable = true;
+    type = "fcitx5";
+    fcitx5.addons = with pkgs; [
+      fcitx5-mozc
+      fcitx5-gtk
+    ];
+  };
 
   services.displayManager.ly.enable = true;
 
@@ -79,7 +88,7 @@
     #kitty
     obsidian
     zathura
-    anki-bin
+    anki
     libxshmfence # needed for anki
     fuzzel
     swaylock
@@ -151,15 +160,15 @@
   ];
 
 
-  xdg.portal = {
-    enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
-    config = {
-      common = {
-        default = [ "hyprland" "gtk" ];
-      };
-    };
-  };
+  #xdg.portal = {
+  #enable = true;
+  #extraPortals = [ pkgs.xdg-desktop-portal-hyprland ];
+  #config = {
+  #common = {
+  #default = [ "hyprland" "gtk" ];
+  #};
+  #};
+  #};
 
   documentation.man.cache.enable = false;
 
@@ -167,6 +176,7 @@
 
   programs.hyprland = {
     enable = true;
+    withUWSM = true;
   };
 
   programs.steam = {
@@ -228,7 +238,7 @@
 
   stylix = {
     enable = true;
-    image = ../../wallpaper/buddha_snow.jpg;
+    image = ../../wallpaper/buddha.jpg;
     polarity = "dark";
   };
 

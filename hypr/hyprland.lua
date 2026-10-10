@@ -183,12 +183,11 @@ hl.animation({ leaf = "zoomFactor",    enabled = true,  speed = 7,    bezier = "
 -- uncomment all if you wish to use that.
 -- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
 -- hl.workspace_rule({ workspace = "f[1]",   gaps_out = 0, gaps_in = 0 })
--- hl.window_rule({
---     name  = "no-gaps-wtv1",
---     match = { float = false, workspace = "w[tv1]" },
---     border_size = 0,
---     rounding    = 0,
--- })
+hl.window_rule({
+    name  = "caca",
+    match = { class = "md.Obsidian", float = false },
+    focus_on_activate = true,
+})
 -- hl.window_rule({
 --     name  = "no-gaps-f1",
 --     match = { float = false, workspace = "f[1]" },
@@ -295,15 +294,17 @@ hl.bind(mainMod .. " + TAB", hl.dsp.layout("cyclenext"))    -- dwindle only
 
 hl.bind(mainMod .. " + CONTROL + S", hl.dsp.exec_cmd("xdg-open ~/resources/$(ls ~/resources | fuzzel --dmenu)"))
 
+hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), {mouse = true})
+hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), {mouse = true})
 
 
 hl.bind(mainMod .. " + Return",  hl.dsp.layout("swapwithmaster")) -- dwindle
 
 -- Move focus with mainMod + arrow keys
-hl.bind(mainMod .. " + H",  hl.dsp.focus({ direction = "left" }))
-hl.bind(mainMod .. " + L", hl.dsp.focus({ direction = "right" }))
-hl.bind(mainMod .. " + K",    hl.dsp.focus({ direction = "up" }))
-hl.bind(mainMod .. " + J",  hl.dsp.focus({ direction = "down" }))
+hl.bind(mainMod .. " + H",  hl.dsp.focus({direction = "l" }))
+hl.bind(mainMod .. " + L", hl.dsp.focus({direction = "r" }))
+hl.bind(mainMod .. " + K",    hl.dsp.focus({ direction = "u" }))
+hl.bind(mainMod .. " + J",  hl.dsp.focus({ direction = "d" }))
 
 -- Switch workspaces with mainMod + [0-9]
 -- Move active window to a workspace with mainMod + SHIFT + [0-9]
@@ -313,16 +314,21 @@ for i = 1, 10 do
     hl.bind(mainMod .. " + SHIFT + " .. key,     hl.dsp.window.move({ workspace = i }))
 end
 
--- Example special workspace (scratchpad)
+-- focus to and move to next screen
+hl.bind(mainMod .. " + W", hl.dsp.focus({ monitor = "+1"}))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ monitor = "+1"}))
+
+-- music
 hl.bind(mainMod .. " + M",         hl.dsp.workspace.toggle_special("music"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.window.move({ workspace = "special:music" }))
 
+-- notes 
 hl.bind(mainMod .. " + N",         hl.dsp.workspace.toggle_special("notes"))
 hl.bind(mainMod .. " + SHIFT + N", hl.dsp.window.move({ workspace = "special:notes" }))
 
+-- schedule
 hl.bind(mainMod .. " + S",         hl.dsp.workspace.toggle_special("schedule"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:schedule" }))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ monitor = "+1"}))
 
 -- Scroll through existing workspaces
 hl.bind(mainMod .. " + CTRL + H", hl.dsp.focus({ workspace = "e-1" }))
