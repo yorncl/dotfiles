@@ -7,16 +7,20 @@
       url = "github:nix-community/home-manager/master";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    stylix.url = "github:danth/stylix";
+    stylix = {
+      url = "github:danth/stylix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs = { self, nixpkgs, home-manager, ... }@inputs:
     let
-      inherit (self) outputs;
+      system = "x86_64-linux";
+      pkgs = nixpkgs.legacyPackages.${system};
     in {
         nixosConfigurations = {
           yrnNixDesktop = nixpkgs.lib.nixosSystem {
-            system = "x86_64-linux";
+            inherit system;
             specialArgs = { inherit inputs; };
             modules = [
               inputs.stylix.nixosModules.stylix
@@ -32,6 +36,21 @@
               }
             ];
           };
+        };
+
+        # dev tools that used to live in systemPackages
+        # usage: nix develop ~/.dotfiles/nix
+        devShells.${system}.default = pkgs.mkShell {
+          packages = with pkgs; [
+            clang
+            libcxx
+            libX11
+            cmake
+            nasm
+            grub2
+            libguestfs-with-appliance
+            pipenv
+          ];
         };
 
     };

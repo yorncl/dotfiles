@@ -7,17 +7,19 @@
 
   # Bootloader.
   boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 5; # /boot is only 96M
   boot.loader.efi.canTouchEfiVariables = true;
   boot.loader.timeout = 1;
 
   nix.settings.experimental-features = [ "nix-command" "flakes" ];
+  nix.settings.auto-optimise-store = true;
+  nix.gc = {
+    automatic = true;
+    dates = "weekly";
+    options = "--delete-older-than 14d";
+  };
 
-  #networking.hostName = "nixos"; # Define your hostname.
-  # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
-
-  # Configure network proxy if necessary
-  # networking.proxy.default = "http://user:password@proxy:port/";
-  # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+  networking.hostName = "yrnNixDesktop";
 
   hardware.bluetooth.enable = true;
   hardware.bluetooth.powerOnBoot = true;
@@ -29,7 +31,6 @@
   networking.networkmanager.plugins = [
     pkgs.networkmanager-openvpn
   ];
-
 
   # Set your time zone.
   time.timeZone = "Europe/Paris";
@@ -64,11 +65,9 @@
   users.users.yrn = {
     isNormalUser = true;
     description = "yrn";
-    extraGroups = [ "networkmanager" "wheel" "adbusers"];
+    extraGroups = [ "networkmanager" "wheel" "vboxusers" ];
     packages = with pkgs; [];
   };
-
-
 
   # Allow unfree packages
   nixpkgs.config.allowUnfree = true;
@@ -76,9 +75,6 @@
   # List packages installed in system profile. To search, run:
   # $ nix search wget
   environment.systemPackages = with pkgs; [
-    # nix
-    home-manager
-
     quickshell
     libnotify
 
@@ -89,7 +85,6 @@
     obsidian
     zathura
     anki
-    libxshmfence # needed for anki
     fuzzel
     swaylock
     btop
@@ -100,8 +95,6 @@
     pomodoro-gtk
     pinta
     vscode
-
-    vlc
 
     swaynotificationcenter
 
@@ -114,7 +107,11 @@
     kdePackages.dolphin
     kdePackages.gwenview
     wl-clipboard
-    
+    networkmanagerapplet
+    brightnessctl
+    playerctl
+    pavucontrol
+
     # terminal file manager + dep for showing images in child windows (necessary because I use alacritty)
     yazi
     ueberzugpp
@@ -122,43 +119,24 @@
     # image viewer
     imv
 
-
-    # display manager
-    ly
-
     # de
     hyprpaper
     hyprpicker
-    waybar
-    wofi
-  
-    # dev TODO move to dev flakes ?
+
+    # dev (project-specific stuff lives in the flake devShell: nix develop)
     rustup
-    clang
-    libcxx
-    libX11
     gcc
-    libgcc
-
-    haguichi
-
-    # utils
-    cmake
     gnumake
-    pipenv
     python3
     nodejs
     git
-    nasm
-    libguestfs-with-appliance
-    grub2
+
+    # utils
     unzip
     linux-manual man-pages man-pages-posix
     # virtualization
     qemu
-    virtualbox
   ];
-
 
   #xdg.portal = {
   #enable = true;
@@ -182,11 +160,6 @@
   programs.steam = {
     enable = true;
   };
-
-  programs.waybar = {
-    enable = true;
-  };
-
 
   programs.tmux = {
     enable = true;
@@ -223,18 +196,12 @@
     vimAlias = true;
   };
 
-  users.users.yrn.shell = pkgs.zsh; 
+  users.users.yrn.shell = pkgs.zsh;
   programs.zsh = {
     enable = true;
   };
 
-  programs.fzf = {
-    keybindings = true;
-    fuzzyCompletion = true;
-  };
-
-  # android things
-  # programs.adb.enable = true;
+  virtualisation.virtualbox.host.enable = true;
 
   stylix = {
     enable = true;
@@ -242,65 +209,58 @@
     polarity = "dark";
   };
 
+  fonts.packages = with pkgs.nerd-fonts; [
+    jetbrains-mono
+    fira-code
+    symbols-only
+  ];
 
-  fonts.packages = [ ] ++ builtins.filter lib.attrsets.isDerivation (builtins.attrValues pkgs.nerd-fonts);
+  # laptop
+  services.upower.enable = true;
+  services.power-profiles-daemon.enable = true;
 
-  # Some programs need SUID wrappers, can be configured further or are
-  # started in user sessions.
-  # programs.mtr.enable = true;
-  # programs.gnupg.agent = {
-  #   enable = true;
-  #   enableSSHSupport = true;
-  # };
-
-  # List services that you want to enable:
-
-  # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
-
-  # Open ports in the firewall.
-  # networking.firewall.allowedTCPPorts = [ ... ];
-  # networking.firewall.allowedUDPPorts = [ ... ];
-  # Or disable the firewall altogether.
-  # networking.firewall.enable = false;
-
+  zramSwap.enable = true;
 
   programs.firefox = {
     enable = true;
-    policies = {
-        Extensions = {
-          Locked = [ "leechblockng@proginosko.com" ];
-        };
-    };
   };
-
 
   services.tailscale = {
     enable = true;
   };
 
-  #services.resolved.enable = false;
-
-  services.logmein-hamachi.enable = true;
-
-
-
-  networking.extraHosts =
-    ''
-    '';
-  networking = {
-    nameservers = [ "1.1.1.3" "1.0.0.3" ];  # Cloudflare DNS servers
-    #resolvconf.enable = false;  # Disable resolvconf
-    #dhcpcd.extraConfig = "nohook resolv.conf";  # Prevent dhcpcd from updating resolv.conf
+  services.tinyproxy = {
+    enable = true;
+    settings = {
+      Listen = "100.118.18.79";   # this machine's tailscale IP only
+      Port = 8888;
+      Allow = "100.68.9.15";      # the VPS; every other client is denied
+      ConnectPort = 443;          # HTTPS tunnels to 443 only
+      DisableViaHeader = true;    # don't advertise the proxy to the site
+      MaxClients = 10;
+      FilterType = "ere";
+      FilterDefaultDeny = true;   # the filter file is an allowlist
+      Filter = pkgs.writeText "tinyproxy-allowlist" ''
+        ^(www\.)?bruegel\.org$
+        ^www\.iiss\.org$
+      '';
     };
-
-  networking.networkmanager = {
-        dns = "none";  # Prevent NetworkManager from managing DNS
   };
 
+  # The tailscale IP doesn't exist until tailscaled is up, so binding can
+  # fail at boot; keep retrying instead of giving up after 5 attempts.
+  systemd.services.tinyproxy = {
+    after = [ "tailscaled.service" ];
+    wants = [ "tailscaled.service" ];
+    startLimitIntervalSec = 0;
+    serviceConfig.Restart = lib.mkForce "always";
+    serviceConfig.RestartSec = 5;
+  };
 
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 8888 ];
 
-
+  # resolved lets tailscale MagicDNS work; 1.1.1.3 is Cloudflare's family (filtering) resolver
+  services.resolved.enable = true;
 
   # This value determines the NixOS release from which the default
   # settings for stateful data, like file locations and database versions
