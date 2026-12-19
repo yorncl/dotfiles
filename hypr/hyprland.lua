@@ -316,7 +316,7 @@ end
 
 -- focus to and move to next screen
 hl.bind(mainMod .. " + W", hl.dsp.focus({ monitor = "+1"}))
-hl.bind(mainMod .. " + SHIFT + W", hl.dsp.window.move({ monitor = "+1"}))
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.workspace.move({ monitor = "+1"}))
 
 -- music
 hl.bind(mainMod .. " + M",         hl.dsp.workspace.toggle_special("music"))
@@ -408,5 +408,14 @@ hl.window_rule({
     match = { class = "hyprland-run" },
 
     move  = "20 monitor_h-120",
+    float = true,
+})
+
+-- Float the audio / bluetooth / network panels opened from waybar
+-- (check classes with `hyprctl clients` if one of them still tiles)
+hl.window_rule({
+    name  = "float-panels",
+    match = { class = "^(com\\.saivert\\.pwvucontrol|org\\.pulseaudio\\.pavucontrol|io\\.github\\.kaii_lb\\.Overskride|\\.?blueman-manager(-wrapped)?|nm-connection-editor)$" },
+
     float = true,
 })

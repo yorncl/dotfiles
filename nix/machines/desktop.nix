@@ -3,6 +3,7 @@
   imports =
     [ # Include the results of the hardware scan.
       ./hardware-configuration.nix
+      ./intent-gate.nix
     ];
 
   # Bootloader.
@@ -83,7 +84,6 @@
     zed-editor
     #kitty
     obsidian
-    zathura
     anki
     fuzzel
     swaylock
@@ -91,6 +91,7 @@
     ripgrep
     file
     mpv
+    vlc
     ffmpeg-full
     pomodoro-gtk
     pinta
@@ -111,6 +112,8 @@
     brightnessctl
     playerctl
     pavucontrol
+    pwvucontrol # PipeWire-native mixer (sinks/sources, per-app streams), trying it vs pavucontrol
+    overskride  # GTK4 bluetooth manager, trying it vs blueman-manager
 
     # terminal file manager + dep for showing images in child windows (necessary because I use alacritty)
     yazi
@@ -136,7 +139,15 @@
     linux-manual man-pages man-pages-posix
     # virtualization
     qemu
+
+    pkgs.shared-mime-info
+    (pkgs.zathura.override {
+      plugins = [ pkgs.zathuraPkgs.zathura_pdf_mupdf ];
+    })
   ];
+
+  programs.appimage.enable = true;
+  programs.appimage.binfmt = true;
 
   #xdg.portal = {
   #enable = true;
@@ -155,10 +166,6 @@
   programs.hyprland = {
     enable = true;
     withUWSM = true;
-  };
-
-  programs.steam = {
-    enable = true;
   };
 
   programs.tmux = {
@@ -225,6 +232,27 @@
     enable = true;
   };
 
+  xdg.mime = {
+    enable = true;
+    defaultApplications = {
+      "video/mp4" = "vlc.desktop";
+      "video/x-matroska" = "vlc.desktop";
+      "video/webm" = "vlc.desktop";
+      "video/x-msvideo" = "vlc.desktop";
+      "audio/mpeg" = "vlc.desktop";
+      "audio/flac" = "vlc.desktop";
+      "audio/ogg" = "vlc.desktop";
+    };
+  };
+
+  # Force-installs the Intent Gate extension (can't be disabled or removed
+  # from Firefox) and blocks the same sites in Chromium-based browsers.
+  # To update: replace the .xpi with a newly signed one and rebuild.
+  intentGate = {
+    enable = true;
+    xpi = ./intent-gate-0.2.0.xpi;
+  };
+
   services.tailscale = {
     enable = true;
   };
@@ -244,6 +272,22 @@
         ^(www\.)?bruegel\.org$
         ^www\.iiss\.org$
       '';
+    };
+  };
+
+  services.xserver.videoDrivers = [ "nvidia" ];
+  hardware.graphics.enable = true;
+  hardware.nvidia = {
+    open = true;                     # fine for Turing
+    modesetting.enable = true;
+    powerManagement.enable = true;
+    powerManagement.finegrained = true;
+    dynamicBoost.enable = true;
+    prime = {
+      offload.enable = true;
+      offload.enableOffloadCmd = true;
+      intelBusId = "PCI:0:2:0";      # from lspci, converted to decimal
+      nvidiaBusId = "PCI:1:0:0";
     };
   };
 

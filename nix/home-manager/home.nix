@@ -22,7 +22,6 @@ in
   # environment.
   home.packages = with pkgs; [
     spotify
-    discord
   ];
 
   # services.flameshot = {
@@ -147,7 +146,7 @@ in
         color: @base00;
       }
 
-      #clock, #battery, #cpu, #memory, #network, #pulseaudio, #custom-spotify, #tray, #mode {
+      #clock, #battery, #cpu, #memory, #network, #bluetooth, #pulseaudio, #custom-spotify, #tray, #mode {
         padding: 0 10px;
         margin: 0 5px;
       }
@@ -193,6 +192,15 @@ in
         background-color: @base08;
       }
 
+      #bluetooth {
+        background-color: @base0D;
+        color: @base00;
+      }
+
+      #bluetooth.off, #bluetooth.disabled {
+        background-color: @base02;
+      }
+
       #pulseaudio {
         background-color: @base0C;
         color: @base00;
@@ -223,6 +231,7 @@ in
           "cpu"
           "memory"
           "network"
+          "bluetooth"
           "pulseaudio"
           "backlight"
           "battery"
@@ -259,11 +268,24 @@ in
           format-ethernet = "ETH";
           format-disconnected = "NET DOWN";
           tooltip-format = "{ifname} via {gwaddr}";
+          on-click = "nm-connection-editor"; # quick connect is in the nm-applet tray icon
+        };
+        "bluetooth" = {
+          format = "BT {status}";
+          format-connected = "BT {device_alias}";
+          format-connected-battery = "BT {device_alias} {device_battery_percentage}%";
+          format-off = "BT OFF";
+          tooltip-format-connected = "{device_enumerate}";
+          tooltip-format-enumerate-connected = "{device_alias}\t{device_address}";
+          on-click = "overskride";
+          on-click-right = "blueman-manager";
         };
         "pulseaudio" = {
           format = "VOL {volume}%";
           format-muted = "MUTE";
-          on-click = "pavucontrol";
+          on-click = "pwvucontrol";
+          on-click-right = "pavucontrol";
+          on-click-middle = "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle";
         };
         "backlight" = {
           format = "BRI {percent}%";
